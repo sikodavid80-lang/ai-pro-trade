@@ -174,7 +174,7 @@ export function ConfigurableBuyButton({
     // Gradient background.
     c: () => (
       <Button
-        className="h-14 w-full rounded-xl bg-gradient-to-r from-primary to-primary/70 font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90"
+        className="h-14 w-full rounded-xl bg-gradient-to-r from-primary to-primary/90 font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90"
         disabled={disabled}
         onClick={onBuy}
       >
@@ -193,6 +193,7 @@ export interface ConfigurableDigitsControlsProps {
   activeSymbol: ActiveSymbol | null;
   selectSymbol: (symbol: string) => void;
   currentTick: Tick | null;
+  tickTrace?: React.ReactNode;
   lastDigit: number | null;
   digitStats: DigitStats;
   pipSize: number;
@@ -253,6 +254,7 @@ export function ConfigurableDigitsControls(props: ConfigurableDigitsControlsProp
     activeSymbol,
     selectSymbol,
     currentTick,
+    tickTrace,
     lastDigit,
     digitStats,
     pipSize,
@@ -354,7 +356,7 @@ export function ConfigurableDigitsControls(props: ConfigurableDigitsControlsProp
             if (opt) onTradeTypeChange(opt.value);
           }}
         >
-          <SelectTrigger>
+          <SelectTrigger aria-label={blockLabels.tradeType}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -388,7 +390,7 @@ export function ConfigurableDigitsControls(props: ConfigurableDigitsControlsProp
           value={activeSymbol?.underlying_symbol ?? ''}
           onValueChange={selectSymbol}
         >
-          <SelectTrigger className="h-8 w-fit gap-1 rounded-full px-3 text-xs">
+          <SelectTrigger aria-label={blockLabels.symbol} className="h-8 w-fit gap-1 rounded-full px-3 text-xs">
             <SelectValue placeholder={localize('Symbol')} />
           </SelectTrigger>
           <SelectContent>
@@ -402,7 +404,7 @@ export function ConfigurableDigitsControls(props: ConfigurableDigitsControlsProp
           value={activeSymbol?.underlying_symbol ?? ''}
           onValueChange={selectSymbol}
         >
-          <SelectTrigger className="h-11 w-full gap-2">
+          <SelectTrigger aria-label={blockLabels.symbol} className="h-11 w-full gap-2">
             {/* A <div>, not a <span>, so the trigger's `[&>span]:line-clamp-1` can't stack the icon over the name. */}
             <div className="flex min-w-0 items-center gap-2">
               <LineChart className="h-4 w-4 shrink-0 text-primary" />
@@ -505,6 +507,7 @@ export function ConfigurableDigitsControls(props: ConfigurableDigitsControlsProp
               return (
                 <Button
                   key={digit}
+                  aria-pressed={isSelected}
                   variant={isSelected ? 'default' : 'outline'}
                   onClick={() => onDigitSelect(digit)}
                   className={cn(
@@ -996,7 +999,12 @@ export function ConfigurableDigitsControls(props: ConfigurableDigitsControlsProp
       {orderedKeys.map((key) => {
         const content = renderers[key]();
         if (content === null) return null;
-        return <div key={key}>{content}</div>;
+        return (
+          <div key={key} data-terminal-control={key}>
+            {content}
+            {key === 'tick' && tickTrace}
+          </div>
+        );
       })}
       {isAuthenticated && showPositionsLink && (
         <Button asChild variant="ghost" className="w-full text-sm text-muted-foreground hover:text-foreground">

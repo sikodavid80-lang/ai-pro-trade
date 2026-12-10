@@ -23,8 +23,9 @@ export function CurrentTickDisplay({
 
   if (!tick || !activeSymbol) {
     return (
-      <div className="text-center py-3 sm:py-6">
-        <div className="text-xl sm:text-2xl font-mono text-muted-foreground">---</div>
+      <div className="terminal-price text-center py-3 sm:py-6">
+        <div className="terminal-price-label"><Localize i18n_default_text="Current tick" /></div>
+        <div className="terminal-price-value text-xl sm:text-2xl font-mono text-muted-foreground">—</div>
       </div>
     );
   }
@@ -34,12 +35,15 @@ export function CurrentTickDisplay({
   const lastDigitStr = priceStr.slice(-1);
 
   return (
-    <div className="text-center py-2 sm:py-4">
-      <div className="text-xl sm:text-3xl font-mono font-bold tracking-wide">
-        <span className="text-foreground">{priceWithoutLast}</span>
-        <span className="text-primary text-2xl sm:text-4xl">{lastDigitStr}</span>
+    <div className="terminal-price text-center py-2 sm:py-4">
+      <div>
+        <div className="terminal-price-label"><Localize i18n_default_text="Current tick" /></div>
+        <div className="terminal-price-value text-xl sm:text-3xl font-mono font-bold tracking-wide">
+          <span className="text-foreground">{priceWithoutLast}</span>
+          <span className="text-primary text-2xl sm:text-4xl">{lastDigitStr}</span>
+        </div>
       </div>
-      <div className="mt-1 sm:mt-2 inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-muted-foreground">
+      <div className="terminal-last-digit mt-1 sm:mt-2 inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-muted-foreground">
         <span>
           <Localize i18n_default_text="Last Digit:" />
         </span>
