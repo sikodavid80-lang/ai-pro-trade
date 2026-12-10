@@ -15,6 +15,7 @@ import type { DigitsAppConfig } from '../lib/app-config';
 
 export function LiveDigits({
   appConfig,
+  configLoading = false,
   editMode,
   onSelect,
   selectedKey,
@@ -25,6 +26,7 @@ export function LiveDigits({
   showAppName,
 }: {
   appConfig?: DigitsAppConfig;
+  configLoading?: boolean;
   editMode?: boolean;
   onSelect?: (key: string) => void;
   selectedKey?: string | null;
@@ -61,12 +63,14 @@ export function LiveDigits({
       appName={appName}
       showAppName={showAppName}
       isConnected={trading.isConnected}
-      isLoading={trading.isLoading}
+      isLoading={configLoading || trading.isLoading}
+      isExhausted={isExhausted}
       error={trading.error}
       symbols={trading.symbols}
       activeSymbol={trading.activeSymbol}
       selectSymbol={trading.selectSymbol}
       currentTick={trading.currentTick}
+      prices={trading.prices}
       lastDigit={trading.lastDigit}
       digitStats={trading.digitStats}
       pipSize={trading.pipSize}

@@ -3,7 +3,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { FocusScope } from '@radix-ui/react-focus-scope';
-import { LogOut, Menu, X } from 'lucide-react';
+import { LogOut, Menu, TrendingUp, X } from 'lucide-react';
+import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { Localize } from '@deriv-com/translations';
 import { Button } from '@/components/ui/button';
@@ -28,7 +29,7 @@ interface HeaderProps {
   logoSrc?: string;
   /** App name used for the header text and the fallback logo letter when no logoSrc
    *  is provided. Prefers the live preview / Customise name, then
-   *  NEXT_PUBLIC_DERIV_APP_NAME, then 'Deriv Trading'. */
+   *  NEXT_PUBLIC_DERIV_APP_NAME, then 'AI Pro Trade'. */
   appName?: string;
   /**
    * When false, hide the name text next to the logo. Defaults to the
@@ -37,6 +38,7 @@ interface HeaderProps {
   showAppName?: boolean;
   /** Optional controls rendered to the left of the login/logout button (e.g. a theme toggle). */
   actions?: React.ReactNode;
+  section?: 'trade' | 'reports';
 }
 
 function AccountLabel({ type }: { type: 'demo' | 'real' }) {
@@ -58,7 +60,7 @@ function AccountLabel({ type }: { type: 'demo' | 'real' }) {
 
 function resolveHeaderAppName(appName?: string): string {
   const fromEnv = process.env.NEXT_PUBLIC_DERIV_APP_NAME?.trim();
-  return appName?.trim() || fromEnv || 'Deriv Trading';
+  return appName?.trim() || fromEnv || 'AI Pro Trade';
 }
 
 function resolveShowAppName(showAppName?: boolean): boolean {
@@ -253,12 +255,13 @@ export function Header({
   appName,
   showAppName,
   actions,
+  section,
 }: HeaderProps) {
   const { localize, locale } = useAppTranslations();
   const [logoError, setLogoError] = useState(false);
   const resolvedName = resolveHeaderAppName(appName);
   const shouldShowName = resolveShowAppName(showAppName);
-  const logoLetter = resolvedName.charAt(0).toUpperCase() || 'D';
+  const logoLetter = resolvedName.charAt(0).toUpperCase();
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -285,29 +288,42 @@ export function Header({
     };
   }, [mobileMenuOpen]);
 
-  const headerBar = (
-      <header ref={headerRef} className="sticky top-0 z-50 flex items-center justify-between px-4 py-3 border-b bg-background/80 backdrop-blur-sm">
-      <div className="flex items-center gap-3 shrink-0">
+  const brand = (
+    <>
         {!logoSrc || logoError ? (
-          <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
-            {logoLetter}
-          </div>
+          <span className="terminal-brand-icon" aria-hidden="true">
+            {resolvedName === 'AI Pro Trade' ? <TrendingUp /> : logoLetter}
+          </span>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- next/image is avoided here intentionally: it errors in the optimizer when /logo.png is absent locally; a plain img with onError gives the same silent fallback behaviour
           <img
             src={logoSrc}
             alt={localize('App Logo')}
-            className="h-8 w-auto object-contain"
+            className="h-8 w-auto max-w-24 shrink-0 object-contain"
             onError={() => setLogoError(true)}
           />
         )}
         {shouldShowName && (
-          <h1 className="text-lg font-semibold text-foreground hidden sm:block">
-            {resolvedName}
-          </h1>
+          <span className="terminal-brand-name">{resolvedName}</span>
         )}
-      </div>
-      <div className="flex min-w-0 items-center gap-3">
+    </>
+  );
+
+  const headerBar = (
+    <header ref={headerRef} className="terminal-header">
+      <div className="terminal-header-inner">
+        {section ? (
+          <Link href="/" className="terminal-brand" aria-label={resolvedName}>{brand}</Link>
+        ) : (
+          <div className="terminal-brand" aria-label={resolvedName}>{brand}</div>
+        )}
+        {section && isAuthenticated && (
+          <nav className="terminal-header-nav hidden lg:flex" aria-label={localize('Trading workspace')}>
+            <Link href="/" aria-current={section === 'trade' ? 'page' : undefined}>{localize('Trade')}</Link>
+            <Link href="/reports" aria-current={section === 'reports' ? 'page' : undefined}>{localize('Positions')}</Link>
+          </nav>
+        )}
+      <div className="terminal-header-actions flex min-w-0 items-center gap-1.5 lg:gap-3">
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           {actions}
           <LanguageSwitcher />
@@ -371,6 +387,11 @@ export function Header({
             onSignUp={onSignUp}
           />
         </div>
+        {section && !isAuthenticated && (
+          <Button variant="outline" size="sm" className="shrink-0 lg:hidden" onClick={onLogin} disabled={isAuthenticating}>
+            {isAuthenticating ? localize('Logging in...') : localize('Log in')}
+          </Button>
+        )}
         <DialogPrimitive.Trigger asChild>
           <Button
             variant="ghost"
@@ -382,7 +403,8 @@ export function Header({
           </Button>
         </DialogPrimitive.Trigger>
       </div>
-      </header>
+      </div>
+    </header>
   );
 
   return (

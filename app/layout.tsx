@@ -1,26 +1,25 @@
 import type { Metadata } from 'next';
 import { buildFaviconUri } from '@/lib/build-favicon-uri';
 import { getLogoSrc } from '@/lib/get-logo-src';
-import { inter, FONT_CLASS_MAP } from '@/lib/fonts';
+import { FONT_CLASS_MAP } from '@/lib/fonts';
 import { TemplateLayout } from '@/components/custom/template-layout';
 import { LogoSrcProvider } from '@/components/custom/logo-src-provider';
 import { TemplateI18nProvider } from '../lib/i18n/provider';
 import '@/app/globals.css';
-import './globals.css';
 import './custom.css';
 
 export function generateMetadata(): Metadata {
   const faviconUri = buildFaviconUri();
   return {
-    title: process.env.NEXT_PUBLIC_DERIV_APP_NAME?.trim() || 'Deriv Digits Trading App',
-    description: 'A white-label trading application powered by Deriv',
+    title: process.env.NEXT_PUBLIC_DERIV_APP_NAME?.trim() || 'AI Pro Trade',
+    description: 'Follow live market ticks and build digit contracts in one workspace.',
     ...(faviconUri ? { icons: { icon: faviconUri } } : {}),
   };
 }
 
 const fontClass =
-  FONT_CLASS_MAP[process.env.NEXT_PUBLIC_FONT_FAMILY ?? 'Inter'] ??
-  inter.className;
+  FONT_CLASS_MAP[process.env.NEXT_PUBLIC_FONT_FAMILY ?? 'DM Sans'] ??
+  FONT_CLASS_MAP['DM Sans'];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const logoSrc = getLogoSrc();

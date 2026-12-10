@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#FF444F"/>
-  <text x="50%" y="50%" dominant-baseline="central"
-        text-anchor="middle" font-family="Arial Black,sans-serif"
-        font-weight="900" font-size="22" fill="white">D</text>
+  <rect width="32" height="32" rx="8" fill="#efb466"/>
+  <path d="M5 23h22" fill="none" stroke="#32200e" stroke-opacity=".35"/>
+  <path d="m6 20 6-5 5 2 8-9m-6 0h6v6" fill="none" stroke="#32200e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
